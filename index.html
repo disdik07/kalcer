@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Cerdas - Tingkatkan Literasi Numerasi</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Custom CSS for styling */
+        :root {
+            --primary-bg: #1a202c;
+            --secondary-bg: #2d3748;
+            --card-bg: #4a5568;
+            --text-color: #e2e8f0;
+            --accent-color: #48bb78;
+            --accent-hover: #38a169;
+            --border-color: #718096;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .header-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .header-title h1 {
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+        .header-title p {
+            font-size: 1.1rem;
+            color: var(--text-color);
+        }
+
+        .app-card {
+            background-color: var(--secondary-bg);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            border: 1px solid var(--border-color);
+            height: 100%;
+        }
+
+        /* Calculator Styles */
+        #calculator-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        #calculator {
+            background-color: var(--primary-bg);
+            border-radius: 15px;
+            padding: 1rem;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        #display-container {
+            background-color: #11151c;
+            border-radius: 10px;
+            padding: 1.5rem 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+            text-align: right;
+        }
+        
+        #expression-display {
+            font-size: 1rem;
+            color: var(--border-color);
+            min-height: 20px;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        #display {
+            font-size: 2.8rem;
+            font-weight: 700;
+            word-wrap: break-word;
+            word-break: break-all;
+            min-height: 60px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+        }
+
+        .calc-btn {
+            padding: 1rem;
+            font-size: 1.4rem;
+            font-weight: 600;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .calc-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .calc-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 3px rgba(0,0,0,0.1);
+        }
+
+        .btn-operator {
+            background-color: #f6ad55;
+            color: var(--primary-bg);
+        }
+        .btn-special {
+            background-color: #a0aec0;
+            color: var(--primary-bg);
+        }
+
+        .btn-equal {
+            background-color: var(--accent-color);
+            color: var(--primary-bg);
+        }
+        
+        .btn-zero {
+            grid-column: span 2;
+        }
+
+        /* History Styles */
+        #history-area {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background-color: var(--primary-bg);
+            border-radius: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        #history-area h5 {
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+        #history-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 150px; /* Adjust as needed */
+        }
+        #history-list li {
+            padding: 0.5rem;
+            border-bottom: 1px solid var(--secondary-bg);
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-size: 0.9rem;
+        }
+        #history-list li:hover {
+            background-color: var(--secondary-bg);
+        }
+        #history-list li .expr {
+            color: var(--border-color);
+            display: block;
+            font-size: 0.8em;
+        }
+        #clear-history-btn {
+            background-color: #f56565;
+            color: var(--primary-bg);
+            margin-top: 1rem;
+            padding: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        /* Challenge Area Styles */
+        #challenge-area h3 {
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 0.5rem;
+        }
+
+        #problem-container {
+            background-color: var(--primary-bg);
+            padding: 1rem;
+            border-radius: 10px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            border: 1px dashed var(--border-color);
+        }
+
+        .btn-custom {
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        #newChallengeBtn {
+            background-color: var(--accent-color);
+            color: var(--primary-bg);
+            margin-bottom: 1rem;
+        }
+        #newChallengeBtn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        #submitAnswerBtn {
+            background-color: #4299e1;
+            color: var(--primary-bg);
+        }
+        #submitAnswerBtn:hover {
+            background-color: #3182ce;
+        }
+
+        #userAnswer {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+        
+        #userAnswer:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(72, 187, 120, 0.5);
+            border-color: var(--accent-color);
+        }
+
+        #solution-container {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 10px;
+            background-color: var(--primary-bg);
+            display: none; /* Initially hidden */
+            border-left: 5px solid var(--accent-color);
+        }
+        
+        #solution-container.correct {
+            border-left-color: var(--accent-color);
+        }
+        
+        #solution-container.wrong {
+            border-left-color: #f56565;
+        }
+
+        #solution-container h5 {
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container main-container">
+        <header class="header-title">
+            <h1><i class="fas fa-calculator"></i> Kalkulator Cerdas</h1>
+            <p>Asah kemampuan literasi numerasi Anda dengan tantangan sehari-hari!</p>
+        </header>
+
+        <div class="row g-4">
+            <!-- Calculator Column -->
+            <div class="col-lg-5 col-md-6">
+                <div class="app-card" id="calculator-container">
+                    <div id="calculator">
+                        <div id="display-container">
+                            <div id="expression-display"></div>
+                            <div id="display">0</div>
+                        </div>
+                        <div class="buttons">
+                            <!-- Baris 1 -->
+                            <button class="calc-btn btn-special">C</button>
+                            <button class="calc-btn btn-special">DEL</button>
+                            <button class="calc-btn btn-special">%</button>
+                            <button class="calc-btn btn-operator">/</button>
+    
+                            <!-- Baris 2 -->
+                            <button class="calc-btn">7</button>
+                            <button class="calc-btn">8</button>
+                            <button class="calc-btn">9</button>
+                            <button class="calc-btn btn-operator">*</button>
+    
+                            <!-- Baris 3 -->
+                            <button class="calc-btn">4</button>
+                            <button class="calc-btn">5</button>
+                            <button class="calc-btn">6</button>
+                            <button class="calc-btn btn-operator">-</button>
+    
+                            <!-- Baris 4 -->
+                            <button class="calc-btn">1</button>
+                            <button class="calc-btn">2</button>
+                            <button class="calc-btn">3</button>
+                            <button class="calc-btn btn-operator">+</button>
+    
+                            <!-- Baris 5 (Tata letak diperbaiki) -->
+                            <button class="calc-btn btn-zero">0</button>
+                            <button class="calc-btn">.</button>
+                            <button class="calc-btn btn-equal">=</button>
+                        </div>
+                    </div>
+                    <div id="history-area">
+                        <h5><i class="fas fa-history"></i> Riwayat Perhitungan</h5>
+                        <ul id="history-list">
+                            <!-- History items will be populated by JS -->
+                        </ul>
+                        <button id="clear-history-btn" class="btn-custom">Bersihkan Riwayat</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Numeracy Challenge Column -->
+            <div class="col-lg-7 col-md-6">
+                <div class="app-card" id="challenge-area">
+                    <h3><i class="fas fa-brain"></i> Tantangan Numerasi</h3>
+                    <button id="newChallengeBtn" class="btn-custom"><i class="fas fa-random"></i> Beri Aku Tantangan Baru</button>
+                    
+                    <div id="problem-container">
+                        <p id="problem-text">Klik tombol di atas untuk memulai tantangan!</p>
+                    </div>
+                    
+                    <div id="answer-section" style="display: none;">
+                        <label for="userAnswer" class="form-label">Jawaban Anda:</label>
+                        <input type="number" id="userAnswer" class="form-control" placeholder="Ketik jawaban numerik di sini">
+                        <button id="submitAnswerBtn" class="btn-custom"><i class="fas fa-check"></i> Cek Jawaban</button>
+                    </div>
+                    
+                    <div id="solution-container">
+                        <h5 id="solution-title"></h5>
+                        <p id="solution-text"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA TANTANGAN NUMERASI (DIPERSINGKAT UNTUK KEJELASAN KODE) ---
+        const challenges = [
+            { category: "Belanja & Diskon", question: "Sebuah baju seharga Rp 250.000 mendapat diskon 30%. Berapakah harga yang harus dibayar?", answer: 175000, solution: "Diskon = 0.30 * 250.000 = 75.000. Harga akhir = 250.000 - 75.000 = 175.000." },
+            { category: "Menabung & Bunga", question: "Anda menabung Rp 2.000.000 di bank dengan bunga 5% per tahun. Berapa total uang Anda setelah 1 tahun?", answer: 2100000, solution: "Bunga = 0.05 * 2.000.000 = 100.000. Total uang = 2.000.000 + 100.000 = 2.100.000." },
+            { category: "Konversi Unit", question: "Sebuah resep kue membutuhkan 1.5 kg tepung. Jika Anda hanya memiliki kantong tepung berukuran 250 gram, berapa kantong yang Anda butuhkan?", answer: 6, solution: "1 kg = 1000 gram. Jadi, 1.5 kg = 1500 gram. Jumlah kantong = 1500 / 250 = 6 kantong." },
+            { category: "Rata-rata", question: "Nilai ujian matematika Budi adalah 85, 90, dan 77. Berapakah nilai rata-rata ujian Budi?", answer: 84, solution: "Total nilai = 85 + 90 + 77 = 252. Rata-rata = 252 / 3 = 84." },
+            { category: "Perjalanan & Kecepatan", question: "Sebuah mobil melaju dengan kecepatan 60 km/jam. Berapa kilometer jarak yang ditempuh mobil tersebut dalam 2.5 jam?", answer: 150, solution: "Jarak = Kecepatan * Waktu = 60 km/jam * 2.5 jam = 150 km." },
+            { category: "Belanja & Pajak", question: "Anda membeli barang elektronik seharga Rp 1.500.000 dan dikenakan PPN 11%. Berapa total yang harus Anda bayar?", answer: 1665000, solution: "Pajak (PPN) = 0.11 * 1.500.000 = 165.000. Total bayar = 1.500.000 + 165.000 = 1.665.000." }
+        ];
+        let currentChallenge = null;
+        let lastChallengeIndex = -1;
+
+        // --- DOM ELEMENTS ---
+        const display = document.getElementById('display');
+        const expressionDisplay = document.getElementById('expression-display');
+        const calcButtons = document.querySelector('.buttons');
+        const historyList = document.getElementById('history-list');
+        const clearHistoryBtn = document.getElementById('clear-history-btn');
+        
+        const newChallengeBtn = document.getElementById('newChallengeBtn');
+        const problemText = document.getElementById('problem-text');
+        const answerSection = document.getElementById('answer-section');
+        const userAnswerInput = document.getElementById('userAnswer');
+        const submitAnswerBtn = document.getElementById('submitAnswerBtn');
+        const solutionContainer = document.getElementById('solution-container');
+        const solutionTitle = document.getElementById('solution-title');
+        const solutionText = document.getElementById('solution-text');
+
+        // --- CALCULATOR LOGIC (REVISED) ---
+        let displayValue = '0';
+        let expressionValue = '';
+        let calculationHistory = [];
+
+        function updateDisplay() {
+            display.textContent = displayValue;
+            expressionDisplay.textContent = expressionValue;
+        }
+
+        function renderHistory() {
+            historyList.innerHTML = '';
+            calculationHistory.forEach(item => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span class="expr">${item.expression}</span>${item.result}`;
+                li.addEventListener('click', () => {
+                    displayValue = item.result;
+                    expressionValue = item.expression + ' =';
+                    updateDisplay();
+                });
+                historyList.appendChild(li);
+            });
+        }
+
+        function clearHistory() {
+            calculationHistory = [];
+            renderHistory();
+        }
+        
+        // A slightly safer way to evaluate mathematical expressions
+        function safeEval(expression) {
+            // Remove any characters that are not part of a valid calculation
+            const sanitizedExpression = expression.replace(/[^-()\d/*+.]/g, '');
+            // Use Function constructor to avoid direct eval scope issues
+            return new Function('return ' + sanitizedExpression)();
+        }
+
+        calcButtons.addEventListener('click', (event) => {
+            const target = event.target;
+            if (!target.matches('.calc-btn')) {
+                return;
+            }
+
+            const key = target.textContent;
+            const isOperator = ['/', '*', '-', '+'].includes(key);
+
+            if (key === 'C') {
+                displayValue = '0';
+                expressionValue = '';
+            } else if (key === 'DEL') {
+                if (displayValue.length > 1) {
+                    displayValue = displayValue.slice(0, -1);
+                } else {
+                    displayValue = '0';
+                }
+            } else if (key === '%') {
+                try {
+                    displayValue = String(safeEval(displayValue) / 100);
+                } catch (error) {
+                    displayValue = 'Error';
+                }
+                expressionValue = '';
+            } else if (key === '=') {
+                if (displayValue === 'Error' || expressionValue === '') return;
+                try {
+                    const fullExpression = expressionValue + displayValue;
+                    const result = String(safeEval(fullExpression));
+                    
+                    if (!isFinite(result)) throw new Error("Calculation error");
+
+                    calculationHistory.unshift({ expression: fullExpression, result: result });
+                    if (calculationHistory.length > 10) calculationHistory.pop();
+                    renderHistory();
+
+                    expressionValue = fullExpression + ' =';
+                    displayValue = result;
+
+                } catch (error) {
+                    displayValue = 'Error';
+                    expressionValue = '';
+                }
+            } else if (isOperator) {
+                // If a calculation was just finished, start a new one with the result.
+                if (expressionValue.includes('=')) {
+                    expressionValue = displayValue + key;
+                } else {
+                    // If the last char is an operator, replace it (e.g., 5 * - becomes 5 -)
+                    const lastCharIsOperator = ['/', '*', '-', '+'].includes(expressionValue.slice(-1));
+                    if (displayValue === '0' && lastCharIsOperator) {
+                        expressionValue = expressionValue.slice(0, -1) + key;
+                    } else {
+                        expressionValue += displayValue + key;
+                    }
+                }
+                displayValue = '0';
+            } else { // Is a number or dot
+                // If a calculation was just finished, start fresh with the new number.
+                if (expressionValue.includes('=')) {
+                    displayValue = key;
+                    expressionValue = '';
+                } else if (displayValue === '0' && key !== '.') {
+                    displayValue = key;
+                } else {
+                    // Prevent multiple dots
+                    if (key === '.' && displayValue.includes('.')) return;
+                    displayValue += key;
+                }
+            }
+            updateDisplay();
+        });
+
+        clearHistoryBtn.addEventListener('click', clearHistory);
+
+        // --- NUMERACY CHALLENGE LOGIC ---
+        function generateNewChallenge() {
+            solutionContainer.style.display = 'none';
+            userAnswerInput.value = '';
+            
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * challenges.length);
+            } while (challenges.length > 1 && newIndex === lastChallengeIndex);
+            
+            lastChallengeIndex = newIndex;
+            currentChallenge = challenges[newIndex];
+
+            problemText.textContent = `(${currentChallenge.category}) ${currentChallenge.question}`;
+            answerSection.style.display = 'block';
+        }
+
+        function checkAnswer() {
+            if (!currentChallenge) return;
+
+            const userAnswer = parseFloat(userAnswerInput.value);
+            if (isNaN(userAnswer)) {
+                alert('Mohon masukkan jawaban dalam bentuk angka.');
+                return;
+            }
+
+            solutionContainer.style.display = 'block';
+            solutionContainer.classList.remove('correct', 'wrong');
+
+            if (Math.abs(userAnswer - currentChallenge.answer) < 0.01) {
+                solutionTitle.textContent = "✅ Benar! Kerja Bagus!";
+                solutionContainer.classList.add('correct');
+            } else {
+                solutionTitle.textContent = "❌ Hampir Tepat! Jawaban yang benar adalah " + currentChallenge.answer;
+                solutionContainer.classList.add('wrong');
+            }
+
+            solutionText.textContent = `Penjelasan: ${currentChallenge.solution}`;
+        }
+
+        // --- EVENT LISTENERS ---
+        newChallengeBtn.addEventListener('click', generateNewChallenge);
+        submitAnswerBtn.addEventListener('click', checkAnswer);
+        userAnswerInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // Initial state
+        updateDisplay();
+        renderHistory();
+
+    </script>
+</body>
+</html>
